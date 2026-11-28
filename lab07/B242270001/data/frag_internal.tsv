@@ -1,0 +1,4 @@
+block_size	files	data_bytes	allocated_bytes	wasted_bytes	wasted_pct	avg_waste_per_file
+512	50	224915	238592	13677	5.73	273.5
+1024	50	224915	248832	23917	9.61	478.3
+4096	50	224915	323584	98669	30.49	1973.4

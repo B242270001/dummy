@@ -1,0 +1,12 @@
+$ mount | grep "$MNT"
+/home/tuguldur/lab07_task1/disk.img on /home/tuguldur/mnt type ext4 (rw,relatime)
+
+$ df -T "$MNT"
+Filesystem     Type 1K-blocks  Used Available Use% Mounted on
+/dev/loop0     ext4    229096   152    210600   1% /home/tuguldur/mnt
+
+$ grep "$MNT" /proc/mounts
+/dev/loop0 /home/tuguldur/mnt ext4 rw,relatime 0 0
+
+$ losetup -a
+/dev/loop0: [2096]:71008 (/home/tuguldur/lab07_task1/disk.img)

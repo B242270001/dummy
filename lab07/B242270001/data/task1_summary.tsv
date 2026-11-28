@@ -1,0 +1,8 @@
+block_size	4096
+inode_count	65536
+free_blocks	57236
+block_count	65536
+blocks_per_group	32768
+block_groups	2
+inodes_per_group	32768
+inode_size	256

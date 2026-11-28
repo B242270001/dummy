@@ -1,0 +1,12 @@
+mke2fs 1.47.2 (1-Jan-2025)
+Discarding device blocks:     0/65536           done                            
+Creating filesystem with 65536 4k blocks and 65536 inodes
+Filesystem UUID: beb87970-e21a-4291-99ab-b07d63d80d65
+Superblock backups stored on blocks: 
+	32768
+
+Allocating group tables: 0/2   done                            
+Writing inode tables: 0/2   done                            
+Creating journal (4096 blocks): done
+Writing superblocks and filesystem accounting information: 0/2   done
+
