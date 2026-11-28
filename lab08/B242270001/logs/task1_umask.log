@@ -1,0 +1,16 @@
+# 2026-11-19 21:51:18  user=tuguldur
+## 1.3 umask
+$ umask 022; touch f_022; mkdir d_022; stat -c '%a %A %n' f_022 d_022
+644 -rw-r--r-- f_022
+755 drwxr-xr-x d_022
+$ umask 077; touch f_077; mkdir d_077; stat -c '%a %A %n' f_077 d_077
+600 -rw------- f_077
+700 drwx------ d_077
+$ umask 002; touch f_002; mkdir d_002; stat -c '%a %A %n' f_002 d_002
+664 -rw-rw-r-- f_002
+775 drwxrwxr-x d_002
+
+umask	file	dir
+022	644	755
+077	600	700
+002	664	775

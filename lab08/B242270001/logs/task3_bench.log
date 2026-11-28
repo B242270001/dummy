@@ -1,0 +1,35 @@
+== make gen SEED=B242270001 N=100 -> 1000 мөр
+bench mode=acl op=revoke-all n=100 m=100 reps=2000 avg_ns=1632.5
+bench mode=acl op=check n=100 m=100 reps=2000 avg_ns=66.7
+bench mode=acl op=list n=100 m=100 reps=2000 avg_ns=1411.3
+bench mode=cap op=revoke-all n=100 m=100 reps=2000 avg_ns=64.6
+bench mode=cap op=check n=100 m=100 reps=2000 avg_ns=49.9
+bench mode=cap op=list n=100 m=100 reps=2000 avg_ns=58.6
+== make gen SEED=B242270001 N=500 -> 5000 мөр
+bench mode=acl op=revoke-all n=500 m=500 reps=2000 avg_ns=8502.9
+bench mode=acl op=check n=500 m=500 reps=2000 avg_ns=86.1
+bench mode=acl op=list n=500 m=500 reps=2000 avg_ns=8009.4
+bench mode=cap op=revoke-all n=500 m=500 reps=2000 avg_ns=112.6
+bench mode=cap op=check n=500 m=500 reps=2000 avg_ns=152.9
+bench mode=cap op=list n=500 m=500 reps=2000 avg_ns=90.8
+== make gen SEED=B242270001 N=1000 -> 10000 мөр
+bench mode=acl op=revoke-all n=1000 m=999 reps=2000 avg_ns=17653.2
+bench mode=acl op=check n=1000 m=999 reps=2000 avg_ns=142.3
+bench mode=acl op=list n=1000 m=999 reps=2000 avg_ns=17199.2
+bench mode=cap op=revoke-all n=1000 m=999 reps=2000 avg_ns=58.1
+bench mode=cap op=check n=1000 m=999 reps=2000 avg_ns=98.3
+bench mode=cap op=list n=1000 m=999 reps=2000 avg_ns=103.3
+== make gen SEED=B242270001 N=2000 -> 20000 мөр
+bench mode=acl op=revoke-all n=2000 m=2000 reps=2000 avg_ns=48389.0
+bench mode=acl op=check n=2000 m=2000 reps=2000 avg_ns=389.9
+bench mode=acl op=list n=2000 m=2000 reps=2000 avg_ns=44182.4
+bench mode=cap op=revoke-all n=2000 m=2000 reps=2000 avg_ns=67.5
+bench mode=cap op=check n=2000 m=2000 reps=2000 avg_ns=159.4
+bench mode=cap op=list n=2000 m=2000 reps=2000 avg_ns=248.7
+== make gen SEED=B242270001 N=5000 -> 50000 мөр
+bench mode=acl op=revoke-all n=5000 m=5000 reps=2000 avg_ns=336084.3
+bench mode=acl op=check n=5000 m=5000 reps=2000 avg_ns=287.5
+bench mode=acl op=list n=5000 m=5000 reps=2000 avg_ns=224215.2
+bench mode=cap op=revoke-all n=5000 m=5000 reps=2000 avg_ns=67.4
+bench mode=cap op=check n=5000 m=5000 reps=2000 avg_ns=164.6
+bench mode=cap op=list n=5000 m=5000 reps=2000 avg_ns=268.4

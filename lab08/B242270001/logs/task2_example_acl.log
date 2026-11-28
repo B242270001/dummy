@@ -1,0 +1,16 @@
+> check alice file1 write -> GRANTED
+> check bob file1 write -> DENIED
+> grant alice file2 read -> OK
+> revoke bob file3 write -> OK
+> list bob -> file1:r file2:r file3:r
+> revoke-all bob -> OK (3 objects)
+> list alice -> file1:rw file2:r
+> list bob -> (none)
+> check bob file2 read -> DENIED
+> check nobody file1 read -> DENIED
+> revoke-all nobody -> OK (0 objects)
+> grant carol file10 rw -> OK
+> grant carol file2 write -> OK
+> list carol -> file2:w file10:rw
+> revoke carol file10 read -> OK
+> list carol -> file2:w file10:w

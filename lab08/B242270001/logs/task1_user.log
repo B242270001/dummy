@@ -1,0 +1,77 @@
+# 2026-11-19 22:00:02  user=tuguldur
+## 1.4 хоёр дахь хэрэглэгч (test)
+$ sudo adduser --disabled-password --gecos '' test
+usermod: no changes
+$ id test; id
+uid=1001(test) gid=1001(test) groups=1001(test),100(users)
+uid=1000(tuguldur) gid=1000(tuguldur) groups=1000(tuguldur),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users)
+$ echo private > private.txt; chmod 600 private.txt
+$ echo group   > group.txt;   chmod 640 group.txt
+$ echo public  > public.txt;  chmod 644 public.txt
+$ echo acl     > acl.txt;     chmod 600 acl.txt; setfacl -m u:test:r acl.txt
+$ ls -l; ls -ld ~
+total 16
+-rw-r-----+ 1 tuguldur tuguldur 4 Nov 19 22:00 acl.txt
+-rw-r-----  1 tuguldur tuguldur 6 Nov 19 22:00 group.txt
+-rw-------  1 tuguldur tuguldur 8 Nov 19 22:00 private.txt
+-rw-r--r--  1 tuguldur tuguldur 7 Nov 19 22:00 public.txt
+drwxr-x--- 15 tuguldur tuguldur 4096 Nov 19 21:51 /home/tuguldur
+
+### (a) Гэрийн хавтас дотор (~ нь 750)
+$ sudo -u test cat '/home/tuguldur/lab08_task1/files/private.txt'
+cat: /home/tuguldur/lab08_task1/files/private.txt: Permission denied
+[exit 1]
+$ sudo -u test cat '/home/tuguldur/lab08_task1/files/group.txt'
+cat: /home/tuguldur/lab08_task1/files/group.txt: Permission denied
+[exit 1]
+$ sudo -u test cat '/home/tuguldur/lab08_task1/files/public.txt'
+cat: /home/tuguldur/lab08_task1/files/public.txt: Permission denied
+[exit 1]
+$ sudo -u test cat '/home/tuguldur/lab08_task1/files/acl.txt'
+cat: /home/tuguldur/lab08_task1/files/acl.txt: Permission denied
+[exit 1]
+$ sudo -u test ls '/home/tuguldur'
+ls: cannot open directory '/home/tuguldur': Permission denied
+[exit 2]
+
+### (b) /tmp/lab08_share (755) руу хуулсны дараа
+$ ls -l '/tmp/lab08_share'; getfacl --omit-header '/tmp/lab08_share/acl.txt'
+total 32
+-rw-r-----+ 1 tuguldur tuguldur     4 Nov 19 22:00 acl.txt
+-rw-r-----  1 tuguldur tuguldur     6 Nov 19 22:00 group.txt
+-rw-------  1 tuguldur tuguldur     8 Nov 19 22:00 private.txt
+-rw-r--r--  1 tuguldur tuguldur     7 Nov 19 22:00 public.txt
+-rwsr-xr-x  1 tuguldur tuguldur 16040 Nov 19 22:00 showid
+getfacl: Removing leading '/' from absolute path names
+user::rw-
+user:test:r--
+group::---
+mask::r--
+other::---
+
+$ sudo -u test cat '/tmp/lab08_share/private.txt'
+cat: /tmp/lab08_share/private.txt: Permission denied
+[exit 1]
+$ sudo -u test cat '/tmp/lab08_share/group.txt'
+cat: /tmp/lab08_share/group.txt: Permission denied
+[exit 1]
+$ sudo -u test cat '/tmp/lab08_share/public.txt'
+public
+$ sudo -u test cat '/tmp/lab08_share/acl.txt'
+acl
+$ sudo -u test sh -c 'echo hack >> /tmp/lab08_share/public.txt'
+sh: 1: cannot create /tmp/lab08_share/public.txt: Permission denied
+[exit 2]
+$ sudo -u test rm '/tmp/lab08_share/public.txt'
+rm: remove write-protected regular file '/tmp/lab08_share/public.txt'? rm: cannot remove '/tmp/lab08_share/public.txt': Permission denied
+[exit 1]
+$ sudo -u test touch '/tmp/lab08_share/new_by_test.txt'
+touch: cannot touch '/tmp/lab08_share/new_by_test.txt': Permission denied
+[exit 1]
+$ sudo -u test '/tmp/lab08_share/showid'   # setuid: euid = файл эзэмшигч (1000)
+ruid=1001 euid=1001
+$ chmod u-s '/tmp/lab08_share/showid'; sudo -u test '/tmp/lab08_share/showid'
+ruid=1001 euid=1001
+$ chmod o+w '/tmp/lab08_share/public.txt'; sudo -u test sh -c 'echo by-test >> /tmp/lab08_share/public.txt'; cat '/tmp/lab08_share/public.txt'
+public
+by-test

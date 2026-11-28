@@ -1,0 +1,121 @@
+# 2026-11-27 20:27:22  user=tuguldur
+## 1.1 chmod
+$ echo "secret" > f.txt; ls -l f.txt
+-rw-r--r-- 1 tuguldur tuguldur 7 Nov 27 20:27 f.txt
+$ chmod 640 f.txt; stat -c "%A %a %n" f.txt
+-rw-r----- 640 f.txt
+$ chmod u+x,g-r,o+w f.txt; stat -c "%A %a %n" f.txt
+-rwx----w- 702 f.txt
+$ chmod a=r f.txt; stat -c "%A %a %n" f.txt
+-r--r--r-- 444 f.txt
+$ echo more >> f.txt
+tests/task1.sh: line 22: f.txt: Permission denied
+[exit 1]
+$ chmod 000 f.txt; cat f.txt
+cat: f.txt: Permission denied
+[exit 1]
+$ chmod 600 f.txt; cat f.txt
+secret
+$ mkdir d; touch d/x; chmod u-x d; ls d; cat d/x
+x
+cat: d/x: Permission denied
+[exit 1]
+$ chmod u-r,u+x d; ls d; cat d/x
+ls: cannot open directory 'd': Permission denied
+$ chmod 755 d
+
+## 1.1 getfacl / setfacl
+$ getfacl f.txt
+# file: f.txt
+# owner: tuguldur
+# group: tuguldur
+user::rw-
+group::---
+other::---
+
+$ setfacl -m u:nobody:r f.txt; getfacl f.txt; ls -l f.txt
+# file: f.txt
+# owner: tuguldur
+# group: tuguldur
+user::rw-
+user:nobody:r--
+group::---
+mask::r--
+other::---
+
+-rw-r-----+ 1 tuguldur tuguldur 7 Nov 27 20:27 f.txt
+$ setfacl -m g:users:rw f.txt; getfacl --omit-header f.txt
+user::rw-
+user:nobody:r--
+group::---
+group:users:rw-
+mask::rw-
+other::---
+
+$ chmod g-w f.txt; getfacl --omit-header f.txt   # chmod нь mask-ыг өөрчилнө
+user::rw-
+user:nobody:r--
+group::---
+group:users:rw-	#effective:r--
+mask::r--
+other::---
+
+$ setfacl -x u:nobody f.txt; getfacl --omit-header f.txt
+user::rw-
+group::---
+group:users:rw-
+mask::rw-
+other::---
+
+$ setfacl -b f.txt; getfacl --omit-header f.txt; ls -l f.txt
+user::rw-
+group::---
+other::---
+
+-rw------- 1 tuguldur tuguldur 7 Nov 27 20:27 f.txt
+$ mkdir shared; setfacl -d -m u:nobody:rx shared; touch shared/new.txt; getfacl --omit-header shared shared/new.txt
+user::rwx
+group::r-x
+other::r-x
+default:user::rwx
+default:user:nobody:r-x
+default:group::r-x
+default:mask::r-x
+default:other::r-x
+
+user::rw-
+user:nobody:r-x	#effective:r--
+group::r-x	#effective:r--
+mask::r--
+other::r--
+
+
+## 1.1 setuid (chmod u+s)
+$ cp ../showid .; ls -l showid
+-rwxr-xr-x 1 tuguldur tuguldur 16040 Nov 27 20:27 showid
+$ chmod u+s showid; ls -l showid; stat -c "%A %a" showid
+-rwsr-xr-x 1 tuguldur tuguldur 16040 Nov 27 20:27 showid
+-rwsr-xr-x 4755
+$ ./showid
+ruid=1000 euid=1000
+$ touch noexec_file; chmod u+s noexec_file; ls -l noexec_file   # x байхгүй тул том S
+-rwSr--r-- 1 tuguldur tuguldur 0 Nov 27 20:27 noexec_file
+$ chmod g+s shared; ls -ld shared
+drwxr-sr-x+ 2 tuguldur tuguldur 4096 Nov 27 20:27 shared
+$ ls -ld /tmp   # t = sticky bit
+drwxrwxrwt 7 root root 160 Nov 27 20:27 /tmp
+$ ls -l /usr/bin/passwd; stat -c "%A %a %U" /usr/bin/passwd
+-rwsr-xr-x 1 root root 93640 Feb  3  2026 /usr/bin/passwd
+-rwsr-xr-x 4755 root
+$ ls -l /etc/shadow
+-rw-r----- 1 root shadow 826 Nov 19 22:00 /etc/shadow
+$ find /usr/bin -perm -4000 -type f 2>/dev/null | head -20
+/usr/bin/chsh
+/usr/bin/gpasswd
+/usr/bin/su
+/usr/bin/sudo.ws
+/usr/bin/passwd
+/usr/bin/chfn
+/usr/bin/mount
+/usr/bin/fusermount3
+/usr/bin/umount

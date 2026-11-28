@@ -1,0 +1,76 @@
+# 2026-11-19 21:55:33  user=tuguldur
+## 1.2 loopback (/home/tuguldur/lab07_task1/disk.img) mount options
+$ sudo mount -o loop '/home/tuguldur/lab07_task1/disk.img' '/home/tuguldur/mnt'
+$ sudo chown 1000:1000 '/home/tuguldur/mnt'
+$ cp '/home/tuguldur/lab08_task1/hello' '/home/tuguldur/mnt/hello'; printf '#!/bin/sh\necho hello from script\n' > '/home/tuguldur/mnt/hello.sh'; chmod +x '/home/tuguldur/mnt/hello.sh'
+$ sudo cp '/home/tuguldur/lab08_task1/showid' '/home/tuguldur/mnt/showid_root'; sudo chown root:root '/home/tuguldur/mnt/showid_root'; sudo chmod 4755 '/home/tuguldur/mnt/showid_root'
+$ echo data > '/home/tuguldur/mnt/data.txt'; ls -l '/home/tuguldur/mnt'
+total 56
+-rw-r--r-- 1 tuguldur tuguldur     5 Nov 19 22:00 data.txt
+-rwxr-xr-x 1 tuguldur tuguldur 15952 Nov 19 22:00 hello
+-rwxr-xr-x 1 tuguldur tuguldur    33 Nov 19 22:00 hello.sh
+drwx------ 2 root     root     16384 Nov 19 21:29 lost+found
+-rwsr-xr-x 1 root     root     16040 Nov 19 22:00 showid_root
+
+### анхдагч (rw,exec,suid)
+$ findmnt -no OPTIONS '/home/tuguldur/mnt'
+rw,relatime
+$ '/home/tuguldur/mnt/hello'
+hello from compiled program
+$ '/home/tuguldur/mnt/hello.sh'
+hello from script
+$ '/home/tuguldur/mnt/showid_root'
+ruid=1000 euid=0
+
+### noexec
+$ sudo mount -o remount,noexec '/home/tuguldur/mnt'; findmnt -no OPTIONS '/home/tuguldur/mnt'
+rw,noexec,relatime
+$ '/home/tuguldur/mnt/hello'
+tests/task1.sh: line 22: /home/tuguldur/mnt/hello: Permission denied
+[exit 126]
+$ '/home/tuguldur/mnt/hello.sh'
+tests/task1.sh: line 22: /home/tuguldur/mnt/hello.sh: Permission denied
+[exit 126]
+$ sh '/home/tuguldur/mnt/hello.sh'   # интерпретатороор уншуулбал ажиллана
+hello from script
+$ /lib64/ld-linux-x86-64.so.2 '/home/tuguldur/mnt/hello'   # loader-ээр тойрох оролдлого
+/home/tuguldur/mnt/hello: error while loading shared libraries: /home/tuguldur/mnt/hello: failed to map segment from shared object
+[exit 127]
+$ cat '/home/tuguldur/mnt/data.txt'
+data
+
+### nosuid
+$ sudo mount -o remount,exec,nosuid '/home/tuguldur/mnt'; findmnt -no OPTIONS '/home/tuguldur/mnt'
+rw,nosuid,relatime
+$ ls -l '/home/tuguldur/mnt/showid_root'
+-rwsr-xr-x 1 root root 16040 Nov 19 22:00 /home/tuguldur/mnt/showid_root
+$ '/home/tuguldur/mnt/showid_root'   # s бит байгаа ч euid өөрчлөгдөхгүй
+ruid=1000 euid=1000
+$ '/home/tuguldur/mnt/hello'
+hello from compiled program
+
+### ro
+$ sudo mount -o remount,ro,suid '/home/tuguldur/mnt'; findmnt -no OPTIONS '/home/tuguldur/mnt'
+ro,relatime
+$ cat '/home/tuguldur/mnt/data.txt'
+data
+$ echo more >> '/home/tuguldur/mnt/data.txt'
+tests/task1.sh: line 22: /home/tuguldur/mnt/data.txt: Read-only file system
+[exit 1]
+$ touch '/home/tuguldur/mnt/new.txt'
+touch: cannot touch '/home/tuguldur/mnt/new.txt': Read-only file system
+[exit 1]
+$ rm '/home/tuguldur/mnt/hello'
+rm: cannot remove '/home/tuguldur/mnt/hello': Read-only file system
+[exit 1]
+$ sudo touch '/home/tuguldur/mnt/root_new.txt'   # root ч бичиж чадахгүй
+touch: cannot touch '/home/tuguldur/mnt/root_new.txt': Read-only file system
+[exit 1]
+$ '/home/tuguldur/mnt/hello'
+hello from compiled program
+
+### сэргээх
+$ sudo mount -o remount,rw,exec,suid '/home/tuguldur/mnt'; findmnt -no OPTIONS '/home/tuguldur/mnt'
+rw,relatime
+$ sudo rm -f '/home/tuguldur/mnt/showid_root' '/home/tuguldur/mnt/hello' '/home/tuguldur/mnt/hello.sh' '/home/tuguldur/mnt/data.txt'
+$ sudo umount '/home/tuguldur/mnt'
